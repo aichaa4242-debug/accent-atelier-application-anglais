@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accent Atelier — Prononciation anglaise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171c;
+    --ink-2:#1c2027;
+    --ink-3:#242933;
+    --paper:#e9ebe4;
+    --paper-dim:#9ba0a8;
+    --amber:#e7a33e;
+    --teal:#46b8a0;
+    --coral:#e2543e;
+    --line: rgba(233,235,228,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:32px 20px 60px;
+  }
+  .app{max-width:760px;margin:0 auto;}
+
+  /* header */
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--amber);
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 8px var(--amber);
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(32px,6vw,46px);
+    line-height:1.05;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:500;
+    color:var(--amber);
+  }
+  .tagline{
+    color:var(--paper-dim);
+    font-size:15px;
+    max-width:52ch;
+    line-height:1.5;
+    margin-bottom:28px;
+  }
+
+  /* tabs */
+  .tabs{
+    display:flex;
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:4px;
+    background:var(--ink-2);
+    margin-bottom:28px;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:11px 10px;
+    font-size:13.5px;
+    font-weight:500;
+    border-radius:9px;
+    cursor:pointer;
+    color:var(--paper-dim);
+    transition:all .2s ease;
+    user-select:none;
+  }
+  .tab.active{
+    background:var(--ink-3);
+    color:var(--paper);
+  }
+
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+
+  /* category chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    padding:6px 11px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    color:var(--paper-dim);
+    cursor:pointer;
+  }
+  .chip.active{
+    border-color:var(--amber);
+    color:var(--amber);
+  }
+
+  /* practice card */
+  .card{
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px 24px;
+    margin-bottom:20px;
+  }
+  .card .cat{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin-bottom:10px;
+  }
+  .card .phrase{
+    font-family:'Fraunces',serif;
+    font-size:26px;
+    font-weight:500;
+    line-height:1.35;
+    margin-bottom:10px;
+  }
+  .card .tip{
+    font-size:13.5px;
+    color:var(--paper-dim);
+    line-height:1.5;
+    border-top:1px solid var(--line);
+    padding-top:12px;
+    margin-top:12px;
+  }
+  .row-actions{display:flex;gap:10px;margin-top:16px;}
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--paper);
+    padding:9px 14px;
+    border-radius:9px;
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+  }
+  button.ghost:hover{border-color:var(--paper-dim);}
+
+  /* mic console */
+  .console{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:30px 0 10px;
+  }
+  .ring-wrap{position:relative;width:180px;height:180px;}
+  canvas#ring{position:absolute;inset:0;}
+  .mic-btn{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:84px;height:84px;
+    border-radius:50%;
+    border:none;
+    background:var(--ink-3);
+    color:var(--paper);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:background .2s ease, box-shadow .2s ease;
+  }
+  .mic-btn.recording{
+    background:var(--coral);
+    box-shadow:0 0 0 8px rgba(226,84,62,0.15);
+  }
+  .status{
+    margin-top:14px;
+    font-size:12.5px;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--paper-dim);
+    letter-spacing:0.03em;
+    min-height:16px;
+  }
+
+  /* transcript diff */
+  .transcript-box{
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px;
+    margin-top:20px;
+    display:none;
+  }
+  .transcript-box.show{display:block;}
+  .transcript-box .label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--paper-dim);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:10px;
+  }
+  .diff-line{font-family:'JetBrains Mono',monospace;font-size:15px;line-height:1.7;}
+  .diff-line .ok{color:var(--teal);}
+  .diff-line .bad{color:var(--coral);text-decoration:underline wavy;text-underline-offset:3px;}
+  .diff-line .missing{color:var(--paper-dim);text-decoration:line-through;}
+  .feedback{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--paper);
+  }
+  .feedback.loading{color:var(--paper-dim);font-style:italic;}
+
+  /* conversation */
+  .chat-log{
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    min-height:220px;
+    max-height:400px;
+    overflow-y:auto;
+    display:flex;flex-direction:column;gap:12px;
+    margin-bottom:6px;
+  }
+  .msg{max-width:82%;padding:11px 14px;border-radius:12px;font-size:14.5px;line-height:1.5;}
+  .msg.assistant{align-self:flex-start;background:var(--ink-3);border-bottom-left-radius:3px;}
+  .msg.user{align-self:flex-end;background:rgba(70,184,160,0.14);border:1px solid rgba(70,184,160,0.3);border-bottom-right-radius:3px;}
+  .msg .note{display:block;margin-top:6px;font-size:12px;color:var(--amber);font-style:italic;}
+  .chat-empty{color:var(--paper-dim);font-size:13.5px;text-align:center;padding:40px 10px;}
+
+  .text-fallback{display:flex;gap:8px;margin-top:16px;}
+  .text-fallback input{
+    flex:1;
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:10px 12px;
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+  }
+  .text-fallback input:focus{outline:none;border-color:var(--amber);}
+  .text-fallback button{
+    background:var(--amber);
+    border:none;
+    color:var(--ink);
+    font-weight:600;
+    padding:10px 16px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:13.5px;
+  }
+
+  .warn{
+    background:rgba(226,84,62,0.1);
+    border:1px solid rgba(226,84,62,0.35);
+    color:var(--paper);
+    padding:14px 16px;
+    border-radius:12px;
+    font-size:13.5px;
+    line-height:1.5;
+    margin-bottom:20px;
+  }
+
+  footer{
+    margin-top:40px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--paper-dim);
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="eyebrow">Atelier de prononciation</div>
+  <h1>Accent <em>Atelier</em></h1>
+  <p class="tagline">Un espace pour répéter, écouter et parler anglais à voix haute — avec un retour immédiat, phrase après phrase.</p>
+
+  <div id="browserWarning" class="warn" style="display:none;">
+    Votre navigateur ne semble pas prendre en charge la reconnaissance vocale. Utilisez plutôt <strong>Chrome</strong> ou <strong>Edge</strong> sur ordinateur pour la meilleure expérience. En attendant, la saisie au clavier reste disponible en mode conversation.
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="practice">Répétition guidée</div>
+    <div class="tab" data-tab="conversation">Conversation libre</div>
+  </div>
+
+  <!-- PRACTICE -->
+  <section class="panel active" id="panel-practice">
+    <div class="chips" id="chips"></div>
+
+    <div class="card">
+      <div class="cat" id="phraseCat">TH sourd / voisé</div>
+      <div class="phrase" id="phraseText">Loading…</div>
+      <div class="tip" id="phraseTip"></div>
+      <div class="row-actions">
+        <button class="ghost" id="listenBtn">🔊 Écouter la phrase</button>
+        <button class="ghost" id="nextBtn">↻ Nouvelle phrase</button>
+      </div>
+    </div>
+
+    <div class="console">
+      <div class="ring-wrap">
+        <canvas id="ring" width="180" height="180"></canvas>
+        <button class="mic-btn" id="micBtn">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" stroke="currentColor" stroke-width="1.8"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="status" id="statusText">Appuyez pour parler</div>
+    </div>
+
+    <div class="transcript-box" id="transcriptBox">
+      <div class="label">Ce que le micro a compris</div>
+      <div class="diff-line" id="diffLine"></div>
+      <div class="feedback" id="feedbackText"></div>
+    </div>
+  </section>
+
+  <!-- CONVERSATION -->
+  <section class="panel" id="panel-conversation">
+    <div class="chat-log" id="chatLog">
+      <div class="chat-empty">Appuyez sur le micro pour démarrer une petite conversation en anglais. Claude vous répondra à l'oral et signalera, à l'occasion, un point de prononciation à retravailler.</div>
+    </div>
+
+    <div class="console">
+      <div class="ring-wrap">
+        <canvas id="ring2" width="180" height="180"></canvas>
+        <button class="mic-btn" id="micBtn2">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" stroke="currentColor" stroke-width="1.8"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="status" id="statusText2">Appuyez pour parler</div>
+    </div>
+
+    <div class="text-fallback">
+      <input type="text" id="textInput" placeholder="Ou écrivez votre message en anglais…">
+      <button id="sendBtn">Envoyer</button>
+    </div>
+  </section>
+
+  <footer>
+    <strong>À savoir :</strong> le retour sur la prononciation se base sur ce que la reconnaissance vocale du navigateur a compris de votre voix, pas sur une analyse acoustique phonème par phonème. C'est un bon indicateur d'intelligibilité, mais pas une mesure exacte — utile pour s'entraîner, pas pour un diagnostic clinique.
+  </footer>
+</div>
+
+<script>
+/* ---------- Phrase bank ---------- */
+const PHRASES = [
+  {cat:"TH sourd / voisé", text:"I think this thing is theirs, not mine.", tip:"Placez le bout de la langue entre les dents pour 'th' — évitez le son 's' ou 'z' typique du français."},
+  {cat:"TH sourd / voisé", text:"The weather brothers gathered together.", tip:"Deux sons 'th' différents ici : sourd (think) et voisé (this, brothers) — la vibration des cordes vocales change tout."},
+  {cat:"H aspiré", text:"Harry had a happy holiday at home.", tip:"Le 'h' anglais se prononce, contrairement au français — soufflez légèrement avant la voyelle."},
+  {cat:"H aspiré", text:"He hopes to hear the whole story.", tip:"N'avalez pas le 'h' : c'est une consonne à part entière en anglais."},
+  {cat:"Voyelles ɪ / iː", text:"The sheep is sleeping in the ship.", tip:"'Ship' (voyelle courte) et 'sheep' (voyelle longue) — la durée de la voyelle change le sens du mot."},
+  {cat:"Voyelles ɪ / iː", text:"Did you live near the leaves?", tip:"'Live' (court) vs 'leaves' (long) — un classique piège pour les francophones."},
+  {cat:"R anglais", text:"Rachel rarely drives around the river.", tip:"Le 'r' anglais se forme sans contact ni vibration à l'arrière de la gorge — la langue recule légèrement, sans rouler."},
+  {cat:"R anglais", text:"The red car turned right at the corner.", tip:"Attention à ne pas prononcer le 'r' à la française (guttural) — gardez-le doux et arrondi."},
+  {cat:"Groupes consonantiques", text:"She sells sixth-street snacks strictly.", tip:"Les groupes de consonnes ('str', 'sixth') se prononcent d'un seul souffle, sans voyelle ajoutée entre les lettres."},
+  {cat:"Groupes consonantiques", text:"The strengths of the strategy were clear.", tip:"Ne cassez pas les blocs consonantiques avec des voyelles parasites — c'est l'erreur la plus fréquente ici."},
+  {cat:"Accent tonique", text:"I need to record the record before noon.", tip:"'Record' change de sens selon la syllabe accentuée : RE-cord (nom) vs re-CORD (verbe)."},
+  {cat:"Accent tonique", text:"Can you present me with a nice present?", tip:"Même logique : PRE-sent (cadeau) vs pre-SENT (offrir). L'accent porte le sens en anglais."},
+];
+
+let currentPhraseIndex = 0;
+let activeCategory = "Toutes";
+
+function renderChips(){
+  const cats = ["Toutes", ...new Set(PHRASES.map(p=>p.cat))];
+  const wrap = document.getElementById('chips');
+  wrap.innerHTML = '';
+  cats.forEach(c=>{
+    const el = document.createElement('div');
+    el.className = 'chip' + (c===activeCategory ? ' active':'');
+    el.textContent = c;
+    el.onclick = ()=>{ activeCategory = c; renderChips(); pickPhrase(true); };
+    wrap.appendChild(el);
+  });
+}
+
+function pool(){
+  return activeCategory==="Toutes" ? PHRASES : PHRASES.filter(p=>p.cat===activeCategory);
+}
+
+function pickPhrase(random){
+  const p = pool();
+  currentPhraseIndex = random ? Math.floor(Math.random()*p.length) : currentPhraseIndex;
+  const phrase = p[currentPhraseIndex] || p[0];
+  document.getElementById('phraseCat').textContent = phrase.cat;
+  document.getElementById('phraseText').textContent = phrase.text;
+  document.getElementById('phraseTip').textContent = phrase.tip;
+  document.getElementById('transcriptBox').classList.remove('show');
+}
+
+document.getElementById('nextBtn').onclick = ()=>pickPhrase(true);
+renderChips();
+pickPhrase(true);
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+  };
+});
+
+/* ---------- Speech synthesis (listen) ---------- */
+function speak(text, onend){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.95;
+  const voices = speechSynthesis.getVoices();
+  const enVoice = voices.find(v=>v.lang.startsWith('en'));
+  if(enVoice) u.voice = enVoice;
+  if(onend) u.onend = onend;
+  speechSynthesis.speak(u);
+}
+document.getElementById('listenBtn').onclick = ()=>{
+  const p = pool()[currentPhraseIndex] || pool()[0];
+  speak(p.text);
+};
+
+/* ---------- Web Speech recognition + waveform ---------- */
+const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SpeechRecognitionImpl){
+  document.getElementById('browserWarning').style.display = 'block';
+}
+
+function makeRecorder({ringCanvasId, micBtnId, statusId, onResult, onStart}){
+  const canvas = document.getElementById(ringCanvasId);
+  const ctx = canvas.getContext('2d');
+  const micBtn = document.getElementById(micBtnId);
+  const statusEl = document.getElementById(statusId);
+  let recognizing = false;
+  let audioCtx, analyser, source, stream, rafId;
+  let recognition;
+
+  function drawRing(active, level){
+    ctx.clearRect(0,0,180,180);
+    const cx=90, cy=90, baseR=70;
+    const bars = 40;
+    for(let i=0;i<bars;i++){
+      const angle = (i/bars) * Math.PI*2;
+      const amp = active ? (level * 22 * (0.4 + Math.random()*0.6)) : 3;
+      const r1 = baseR;
+      const r2 = baseR + amp;
+      const x1 = cx + Math.cos(angle)*r1, y1 = cy + Math.sin(angle)*r1;
+      const x2 = cx + Math.cos(angle)*r2, y2 = cy + Math.sin(angle)*r2;
+      ctx.strokeStyle = active ? '#e2543e' : 'rgba(233,235,228,0.25)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+      ctx.stroke();
+    }
+  }
+  drawRing(false,0);
+
+  function animate(){
+    if(!analyser) return;
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+    const level = data.reduce((a,b)=>a+b,0)/data.length/255;
+    drawRing(true, level);
+    rafId = requestAnimationFrame(animate);
+  }
+
+  async function start(){
+    if(!SpeechRecognitionImpl){
+      statusEl.textContent = "Reconnaissance vocale indisponible sur ce navigateur";
+      return;
+    }
+    if(onStart) onStart();
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      animate();
+    }catch(e){
+      statusEl.textContent = "Micro refusé — autorisez l'accès dans le navigateur";
+      return;
+    }
+
+    recognition = new SpeechRecognitionImpl();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = ()=>{
+      recognizing = true;
+      micBtn.classList.add('recording');
+      statusEl.textContent = "Je vous écoute…";
+    };
+    recognition.onerror = (e)=>{
+      statusEl.textContent = e.error === 'no-speech' ? "Aucune voix détectée — réessayez" : "Erreur : " + e.error;
+    };
+    recognition.onend = ()=>{
+      recognizing = false;
+      micBtn.classList.remove('recording');
+      statusEl.textContent = "Appuyez pour parler";
+      cancelAnimationFrame(rafId);
+      drawRing(false,0);
+      if(stream) stream.getTracks().forEach(t=>t.stop());
+      if(audioCtx) audioCtx.close();
+    };
+    recognition.onresult = (e)=>{
+      const transcript = e.results[0][0].transcript;
+      onResult(transcript);
+    };
+    recognition.start();
+  }
+
+  function stop(){
+    if(recognition && recognizing) recognition.stop();
+  }
+
+  micBtn.onclick = ()=>{ recognizing ? stop() : start(); };
+  return {start, stop};
+}
+
+/* ---------- Word diff ---------- */
+function normalize(s){
+  return s.toLowerCase().replace(/[.,!?;:'"]/g,'').trim().split(/\s+/).filter(Boolean);
+}
+function diffWords(target, said){
+  const a = normalize(target), b = normalize(said);
+  const m=a.length, n=b.length;
+  const dp = Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+    dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j], dp[i][j-1]);
+  let i=m,j=n; const out=[];
+  while(i>0 && j>0){
+    if(a[i-1]===b[j-1]){ out.unshift({w:a[i-1],type:'ok'}); i--; j--; }
+    else if(dp[i-1][j] >= dp[i][j-1]){ out.unshift({w:a[i-1],type:'missing'}); i--; }
+    else { out.unshift({w:b[j-1],type:'bad'}); j--; }
+  }
+  while(i>0){ out.unshift({w:a[i-1],type:'missing'}); i--; }
+  while(j>0){ out.unshift({w:b[j-1],type:'bad'}); j--; }
+  return out;
+}
+function renderDiff(target, said){
+  const tokens = diffWords(target, said);
+  const html = tokens.map(t=>`<span class="${t.type}">${t.w}</span>`).join(' ');
+  document.getElementById('diffLine').innerHTML = html;
+  document.getElementById('transcriptBox').classList.add('show');
+}
+
+/* ---------- Claude API calls ---------- */
+async function callClaude(messages, system){
+  const body = { model:"claude-sonnet-4-6", max_tokens:1000, messages };
+  if(system) body.system = system;
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  const textBlock = (data.content||[]).find(b=>b.type==='text');
+  return textBlock ? textBlock.text : "";
+}
+
+async function getPronunciationFeedback(target, said){
+  const fb = document.getElementById('feedbackText');
+  fb.textContent = "Analyse en cours…";
+  fb.classList.add('loading');
+  const system = "Tu es un coach de prononciation anglaise pour francophones. Tu réponds toujours en français, en 3 à 5 phrases maximum, de façon concrète et encourageante. Tu ne fais pas d'analyse phonétique exacte à partir d'un texte reconnu par un micro : signale-le implicitement en formulant tes remarques comme des hypothèses probables ('vous avez peut-être...') basées sur les mots mal reconnus, plutôt que comme des faits certains.";
+  const msg = `Phrase à prononcer : "${target}"\nCe que la reconnaissance vocale a compris : "${said}"\n\nDonne un retour utile sur la prononciation probable, en te basant sur les mots mal reconnus ou absents, et un conseil pratique pour la prochaine tentative.`;
+  try{
+    const reply = await callClaude([{role:"user", content: msg}], system);
+    fb.textContent = reply;
+  }catch(e){
+    fb.textContent = "Impossible de contacter le service de retour pour le moment.";
+  }
+  fb.classList.remove('loading');
+}
+
+/* ---------- Practice mode wiring ---------- */
+makeRecorder({
+  ringCanvasId:'ring', micBtnId:'micBtn', statusId:'statusText',
+  onResult:(transcript)=>{
+    const target = (pool()[currentPhraseIndex] || pool()[0]).text;
+    renderDiff(target, transcript);
+    getPronunciationFeedback(target, transcript);
+  }
+});
+
+/* ---------- Conversation mode wiring ---------- */
+const chatHistory = [];
+const CONVO_SYSTEM = "Tu es un partenaire de conversation bienveillant pour un francophone qui pratique l'anglais oral. Réponds toujours en anglais simple et naturel (niveau intermédiaire), en 1 à 3 phrases, pour garder la conversation fluide et facile à suivre à l'oral. Si le message de l'utilisateur contient une erreur de grammaire ou un mot probablement mal prononcé (visible dans le texte reçu), ajoute à la toute fin une courte remarque en français entre crochets, du type [Astuce : ...], sinon n'ajoute rien.";
+
+function appendMsg(role, text, note){
+  const log = document.getElementById('chatLog');
+  const empty = log.querySelector('.chat-empty');
+  if(empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = text;
+  if(note){
+    const n = document.createElement('span');
+    n.className = 'note';
+    n.textContent = note;
+    div.appendChild(n);
+  }
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function sendConversationTurn(userText){
+  appendMsg('user', userText);
+  chatHistory.push({role:'user', content:userText});
+  document.getElementById('statusText2').textContent = "Claude réfléchit…";
+  try{
+    const reply = await callClaude(chatHistory, CONVO_SYSTEM);
+    let spoken = reply, note = null;
+    const bracketMatch = reply.match(/\[(.*?)\]\s*$/);
+    if(bracketMatch){
+      note = bracketMatch[1];
+      spoken = reply.replace(bracketMatch[0], '').trim();
+    }
+    chatHistory.push({role:'assistant', content:reply});
+    appendMsg('assistant', spoken, note);
+    speak(spoken);
+  }catch(e){
+    appendMsg('assistant', "Désolé, je n'ai pas pu répondre pour le moment.");
+  }
+  document.getElementById('statusText2').textContent = "Appuyez pour parler";
+}
+
+makeRecorder({
+  ringCanvasId:'ring2', micBtnId:'micBtn2', statusId:'statusText2',
+  onResult:(transcript)=>{ sendConversationTurn(transcript); }
+});
+
+document.getElementById('sendBtn').onclick = ()=>{
+  const input = document.getElementById('textInput');
+  if(input.value.trim()){
+    sendConversationTurn(input.value.trim());
+    input.value = '';
+  }
+};
+document.getElementById('textInput').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter') document.getElementById('sendBtn').click();
+});
+
+/* ensure voices are loaded (Chrome quirk) */
+if(speechSynthesis.onvoiceschanged !== undefined){
+  speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
